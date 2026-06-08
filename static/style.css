@@ -1,0 +1,22 @@
+/* 補 Tailwind CDN 不足之處。階段一先放最小樣式，互動細節在階段四補。 */
+
+/* tag input 的標籤外觀 */
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.8125rem;
+  background: #dbeafe;
+  color: #1e40af;
+  border-radius: 9999px;
+}
+.tag-chip button {
+  line-height: 1;
+  color: #2563eb;
+}
+
+/* 拖曳排序時被拖動的項目 */
+.dragging {
+  opacity: 0.5;
+}
