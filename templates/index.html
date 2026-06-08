@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NCNU 機會雷達</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+  <!-- 頂部標題 -->
+  <header class="bg-blue-700 text-white">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <h1 class="text-xl font-bold">📡 暨大機會雷達</h1>
+      <a href="/about" class="text-sm text-blue-100 hover:text-white underline">如何申請 Gemini API key？</a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- 區塊 1：使用者識別 -->
+    <section class="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-sm text-slate-600">第一次使用？</span>
+          <button id="btn-new-profile"
+                  class="px-3 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
+            建立新檔案
+          </button>
+        </div>
+        <div class="hidden sm:block h-6 w-px bg-slate-200"></div>
+        <div class="flex items-center gap-2">
+          <span class="text-sm text-slate-600">之前用過？</span>
+          <input id="input-user-id" type="text" placeholder="輸入 user_id"
+                 class="px-2 py-1.5 border border-slate-300 rounded text-sm w-44 focus:outline-none focus:ring-2 focus:ring-blue-400">
+          <button id="btn-load-profile"
+                  class="px-3 py-1.5 bg-slate-100 text-slate-700 text-sm rounded border border-slate-300 hover:bg-slate-200">
+            載入
+          </button>
+        </div>
+        <span id="current-user" class="text-sm text-emerald-600 sm:ml-auto"></span>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- 區塊 2：表單區 -->
+      <section class="bg-white rounded-lg shadow-sm border border-slate-200 p-5 space-y-4">
+        <h2 class="text-lg font-semibold text-slate-700">填寫你的資料</h2>
+
+        <form id="profile-form" class="space-y-4">
+          <!-- 科系 -->
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">科系</label>
+            <input name="department" type="text" placeholder="例：資訊管理學系"
+                   class="w-full px-3 py-2 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
+          </div>
+
+          <!-- 年級 -->
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">年級</label>
+            <select name="grade"
+                    class="w-full px-3 py-2 border border-slate-300 rounded bg-white focus:outline-none focus:ring-2 focus:ring-blue-400">
+              <option value="">請選擇</option>
+              <option>大一</option><option>大二</option><option>大三</option>
+              <option>大四</option><option>碩士</option><option>博士</option>
+            </select>
+          </div>
+
+          <!-- 身份（複選） -->
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">身份（可複選）</label>
+            <div class="flex flex-wrap gap-3 text-sm">
+              <label class="inline-flex items-center gap-1"><input type="checkbox" name="identity" value="一般生"> 一般生</label>
+              <label class="inline-flex items-center gap-1"><input type="checkbox" name="identity" value="僑生"> 僑生</label>
+              <label class="inline-flex items-center gap-1"><input type="checkbox" name="identity" value="外籍生"> 外籍生</label>
+              <label class="inline-flex items-center gap-1"><input type="checkbox" name="identity" value="原住民"> 原住民</label>
+              <label class="inline-flex items-center gap-1"><input type="checkbox" name="identity" value="低收入戶"> 低收入戶</label>
+            </div>
+          </div>
+
+          <!-- 技能（tag input） -->
+          <div data-tag-input>
+            <label class="block text-sm font-medium text-slate-600 mb-1">技能（按 Enter 新增）</label>
+            <div class="flex flex-wrap gap-1.5 mb-1" data-tags></div>
+            <input type="text" data-tag-field data-field="skills" placeholder="例：Python，按 Enter"
+                   class="w-full px-3 py-2 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
+          </div>
+
+          <!-- 想找什麼（拖曳排序） -->
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">想找什麼（拖曳排序，越上面越優先）</label>
+            <ul id="priority-list" class="space-y-1 text-sm">
+              <li draggable="true" data-value="實習" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded cursor-move">⠿ 實習</li>
+              <li draggable="true" data-value="比賽" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded cursor-move">⠿ 比賽</li>
+              <li draggable="true" data-value="獎學金" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded cursor-move">⠿ 獎學金</li>
+              <li draggable="true" data-value="講座" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded cursor-move">⠿ 講座</li>
+            </ul>
+          </div>
+
+          <!-- 興趣領域（tag input） -->
+          <div data-tag-input>
+            <label class="block text-sm font-medium text-slate-600 mb-1">興趣領域（按 Enter 新增）</label>
+            <div class="flex flex-wrap gap-1.5 mb-1" data-tags></div>
+            <input type="text" data-tag-field data-field="interests" placeholder="例：資料分析"
+                   class="w-full px-3 py-2 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
+          </div>
+
+          <!-- 想避開的（tag input） -->
+          <div data-tag-input>
+            <label class="block text-sm font-medium text-slate-600 mb-1">想避開的（按 Enter 新增）</label>
+            <div class="flex flex-wrap gap-1.5 mb-1" data-tags></div>
+            <input type="text" data-tag-field data-field="avoid" placeholder="例：保險業"
+                   class="w-full px-3 py-2 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
+          </div>
+
+          <!-- 補充關鍵字（tag input） -->
+          <div data-tag-input>
+            <label class="block text-sm font-medium text-slate-600 mb-1">
+              補充關鍵字
+              <span class="text-amber-600 font-normal">（冷門科系建議填，例：東南亞、諮商輔導）</span>
+            </label>
+            <div class="flex flex-wrap gap-1.5 mb-1" data-tags></div>
+            <input type="text" data-tag-field data-field="extra_keywords" placeholder="補充冷門領域關鍵字"
+                   class="w-full px-3 py-2 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
+          </div>
+
+          <button type="submit"
+                  class="w-full py-2.5 bg-blue-600 text-white font-medium rounded hover:bg-blue-700">
+            🔍 開始搜尋
+          </button>
+        </form>
+      </section>
+
+      <!-- 區塊 3：結果區 -->
+      <section class="bg-white rounded-lg shadow-sm border border-slate-200 p-5">
+        <h2 class="text-lg font-semibold text-slate-700 mb-3">推薦結果</h2>
+
+        <!-- 進度訊息（搜尋進行中即時顯示） -->
+        <div id="progress" class="hidden space-y-1 text-sm text-slate-600 mb-4"></div>
+
+        <!-- 規劃 reasoning -->
+        <div id="plan-reasoning" class="hidden bg-blue-50 border border-blue-100 rounded p-3 text-sm text-blue-800 mb-4"></div>
+
+        <!-- 結果清單 -->
+        <div id="results" class="space-y-3">
+          <p class="text-slate-400 text-sm">填好左邊表單後按「開始搜尋」，結果會出現在這裡。</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 py-6 text-center text-xs text-slate-400">
+    NCNU 機會雷達 · MVP · 資料僅供參考，請以官方公告為準
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

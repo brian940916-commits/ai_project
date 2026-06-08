@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+venv/
+.env
+profiles/*.json
+cache/*
+!profiles/.gitkeep
+!cache/.gitkeep
+.DS_Store
+*:Zone.Identifier
